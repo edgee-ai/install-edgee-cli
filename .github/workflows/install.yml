@@ -1,18 +1,39 @@
-name: "Test Setup Edgee Action (Install)"
+name: Test Edgee release installation
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  test-install:
-    runs-on: ubuntu-latest
-
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./
+      - name: Check the current CLI in a later step
+        shell: bash
+        run: |
+          edgee launch --help
+          if [[ "$RUNNER_OS" != Windows ]]; then
+            edgee reflex playground --help
+          fi
+      - uses: ./
+        with:
+          version: "0.23.1"
+      - name: Check the pinned version
+        shell: bash
+        run: test "$(edgee --version)" = "edgee 0.23.1"
 
-      - name: Test Setup Edgee Action (Install)
-        uses: ./
+  validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash tests/validation.sh

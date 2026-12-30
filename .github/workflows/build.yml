@@ -1,20 +1,19 @@
-name: "Test Setup Edgee Action (Build)"
+name: Test Edgee source installation
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  test-build:
+  build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Test Setup Edgee Action (Build)
-        uses: ./
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./
         with:
           build: true
+      - run: edgee reflex --help
