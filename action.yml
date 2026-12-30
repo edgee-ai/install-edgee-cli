@@ -1,46 +1,38 @@
-name: "Install Edgee's CLI"
-description: "Install edgee from www.github.com/edgee-ai/cli"
-author: "edgee-ai"
-icon: "download"
-color: "gray-dark"
+name: Install Edgee CLI
+description: Install the Edgee CLI from edgee-ai/edgee and add it to PATH for subsequent steps.
+author: edgee-ai
+branding:
+  icon: download
+  color: gray-dark
 
 inputs:
+  version:
+    description: CLI release to download (latest, 0.23.1 or v0.23.1).
+    required: false
+    default: latest
   build:
-    description: "Build Edgee from source instead of download"
+    description: Build the CLI from the main branch of edgee-ai/edgee. Leave version at latest.
     required: false
     default: "false"
 
 runs:
-  using: "composite"
+  using: composite
   steps:
-    - name: Install dependencies
+    - name: Install stable Rust for source builds
       if: inputs.build == 'true'
-      run: |
-        sudo apt-get update
-      shell: bash
-
-    - name: Install Rust toolchain
-      if: inputs.build == 'true'
-      uses: dtolnay/rust-toolchain@stable
-
-    - name: Clone and Build Edgee
-      if: inputs.build == 'true'
-      run: |
-        git clone https://github.com/edgee-ai/cli.git
-        cd cli
-        cargo build --bin edgee --release
-        mv ./target/release/edgee /usr/local/bin/
-        echo "Edgee built and added to path"
-      shell: bash
+      uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+      with:
+        toolchain: stable
 
     - name: Install Edgee
-      if: inputs.build == 'false'
-      run: |
-        curl https://install.edgee.ai | sh
-        mv edgee /usr/local/bin/
-        echo "Edgee downloaded and added to path"
       shell: bash
+      env:
+        EDGEE_VERSION: ${{ inputs.version }}
+        EDGEE_BUILD: ${{ inputs.build }}
+      run: bash "$GITHUB_ACTION_PATH/install.sh"
 
-    - name: Verify Edgee installation
-      run: edgee --version
+    - name: Verify the CLI on PATH
       shell: bash
+      run: |
+        edgee --version
+        edgee launch --help > /dev/null
